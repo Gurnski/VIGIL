@@ -139,6 +139,7 @@ def test_the_service_returns_the_steps_with_the_answer(snapshot, monkeypatch):
     wanted = snapshot["findings"][12]
     search = {"variable": wanted["variables"][0]["id"], "include_not_significant": True, "limit": 10, "cell_id": wanted["cell"]["id"]}
     script = [("tools", ("search_findings", search)), ("final", answer_citing(wanted))]
+    monkeypatch.setenv("VIGIL_DETECTIVE", "on")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     monkeypatch.setattr(anthropic, "Anthropic", lambda: Scripted(script))
     with TestClient(create_app(Results(snapshot))) as client:

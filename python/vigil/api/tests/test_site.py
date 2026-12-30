@@ -150,6 +150,7 @@ def test_a_room_of_devices_shares_one_limit_too():
 
 
 def test_a_refused_question_is_told_why(document, site, monkeypatch):
+    monkeypatch.setenv("VIGIL_DETECTIVE", "on")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-real-key")
     monkeypatch.setenv("VIGIL_ASK_PER_MINUTE", "0")
     with client_from(document, site, ELSEWHERE) as client:

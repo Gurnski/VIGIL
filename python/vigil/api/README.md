@@ -36,7 +36,8 @@ With nothing set, it serves the contract's fixture, which is made up and says so
 |---|---|
 | `VIGIL_SNAPSHOT` | The stored scan to serve: a file path, an `s3://bucket/key` address or an `https://` one |
 | `VIGIL_SCAN_DATA` | The gridded data the scan was made from: a file path, an `s3://bucket/key` address or an `https://` one. With it, `GET /series` works for any cell and `POST /analyse` and `POST /zone` run. |
-| `ANTHROPIC_API_KEY` | The Detective's key. Without it `POST /ask` answers 503 and the apps show their marked sample answers. Never in the repository. |
+| `ANTHROPIC_API_KEY` | The Detective's key. Without it `POST /ask` answers 503. Never in the repository. |
+| `VIGIL_DETECTIVE` | The Detective is switched off: `POST /ask` answers 503 even with a key. `on` switches it back on. |
 | `VIGIL_CORS_ORIGINS` | The web addresses allowed to call the service from a browser, separated by commas. The default allows `https://keepvigil.earth` and the viewer's local address. |
 | `VIGIL_SITE` | The folder holding the built viewer (`index.html` and `viewer/`), served at `/`. Left out, the repository's root when the built copy is there. |
 | `VIGIL_ASK_PER_MINUTE`, `VIGIL_ASK_TOTAL_PER_MINUTE` | How many questions one other device, and all other devices together, may put to the Detective in a minute. 4 and 20 unless set. |
@@ -210,7 +211,7 @@ Then check it:
 curl.exe -s https://nhzags36diemgymrus3raa5sdi0vkccz.lambda-url.eu-north-1.on.aws/health
 ```
 
-`run_id` should be the scan on the site, `scan_data` is `true` when the gridded data loaded, and `detective` is `true` once the key is set.
+`run_id` should be the scan on the site, `scan_data` is `true` when the gridded data loaded, and `detective` is `false` while the Detective is switched off. It is `true` only with both a key and `VIGIL_DETECTIVE=on`.
 
 ## Tests
 

@@ -18,7 +18,7 @@ namespace VIGIL.Pages
         private readonly ChatService service;
         private readonly PageHeader header = new() { Title = "Detective", Dock = DockStyle.Top };
         private readonly Panel body = new() { Dock = DockStyle.Fill, BackColor = Theme.Background };
-        private readonly VigilButton newChat = new() { Variant = ButtonVariant.Secondary, IconGlyph = Icons.Add, Text = "New chat" };
+        private readonly VigilButton newChat = new() { Variant = ButtonVariant.Secondary, IconGlyph = Icons.Add, Text = "New chat", Visible = !DetectiveNotice.Closed };
         private readonly Panel listScroller = new() { AutoScroll = true, BackColor = Theme.Background };
         private readonly ConversationList list = new();
         private readonly ChatView view;
@@ -111,6 +111,14 @@ namespace VIGIL.Pages
 
         private void UpdateSubtitle()
         {
+            if (DetectiveNotice.Closed)
+            {
+                header.Subtitle = service.Conversations.Count > 0
+                    ? "Switched off. Your saved chats can still be read."
+                    : "Switched off.";
+                return;
+            }
+
             header.Subtitle = service.Connected switch
             {
                 true => "Answers come from the scan's findings, through the analysis service.",
@@ -126,7 +134,7 @@ namespace VIGIL.Pages
             int bottom = body.ClientSize.Height - Px(Theme.Space4);
             int listWidth = body.ClientSize.Width < Px(720) ? Px(180) : Px(260);
             newChat.Bounds = new Rectangle(0, 0, listWidth, Px(Theme.ControlHeight));
-            int listTop = newChat.Bottom + Px(Theme.Space3);
+            int listTop = DetectiveNotice.Closed ? 0 : newChat.Bottom + Px(Theme.Space3);
             listScroller.Bounds = new Rectangle(0, listTop, listWidth, Math.Max(0, bottom - listTop));
             int viewLeft = listWidth + gutter;
             view.Bounds = new Rectangle(viewLeft, 0, Math.Max(0, body.ClientSize.Width - viewLeft - Px(Theme.Space2)), Math.Max(0, bottom));

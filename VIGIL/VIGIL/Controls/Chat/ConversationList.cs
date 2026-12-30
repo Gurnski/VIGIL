@@ -1,3 +1,4 @@
+using VIGIL.Data;
 using VIGIL.Models;
 using VIGIL.Theming;
 
@@ -48,7 +49,7 @@ namespace VIGIL.Controls.Chat
 
             if (items.Count == 0)
             {
-                Draw.Text(g, "No saved chats yet.", Theme.Body, new Rectangle(Px(Theme.Space3), 0, Width - Px(Theme.Space3), RowHeight), Theme.TextMuted);
+                Draw.Text(g, DetectiveNotice.Closed ? "No saved chats." : "No saved chats yet.", Theme.Body, new Rectangle(Px(Theme.Space3), 0, Width - Px(Theme.Space3), RowHeight), Theme.TextMuted);
                 return;
             }
 

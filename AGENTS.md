@@ -151,6 +151,10 @@ Each app has a "Satellites" switch in the toolbar, beside the other switches, to
 
 ### The Detective
 
+The Detective is switched off. Both apps show a notice where the chat was, hide every button that asks it something, and send no questions. Saved chats on the desktop can still be read. The rest of this section describes it as it works when it is on.
+
+Switching it back on takes all three: `VIGIL_DETECTIVE=on` beside the key on the service, `DetectiveNotice.Closed` in `VIGIL/VIGIL/Data/DetectiveNotice.cs`, and `detectiveClosed` in `web/src/detective/closed.ts`. The notice's words are in those last two files and must match.
+
 The chat is the C# side of the AI Detective. It only ever calls `POST /ask` on the Python service, in the shape the contract defines. The app never calls a language model itself and never holds an API key.
 
 - `Data/DetectiveClient` makes the call. The address is the one the loader found at startup (see "How startup works"): the environment variable `VIGIL_API_URL`, or `http://127.0.0.1:8000` when that isn't set, or the public service when nothing answers there.

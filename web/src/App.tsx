@@ -15,6 +15,8 @@ import { useZones } from './zones/useZones';
 import { ZonesPanel } from './zones/ZonesPanel';
 import type { Shown } from './present';
 import { DetectiveChat } from './detective/DetectiveChat';
+import { DetectiveNotice } from './detective/DetectiveNotice';
+import { detectiveClosed } from './detective/closed';
 import { EvidencePanel } from './evidence/EvidencePanel';
 import { OverviewPage } from './overview/OverviewPage';
 import { ScanSummary } from './scan/ScanSummary';
@@ -550,14 +552,16 @@ export function App() {
             Download for Windows
           </a>
           {/* On the Detective's own page there is nothing for this to open. It keeps its place, so the row of pages does not shift. */}
-          <button
-            className={page === 'detective' ? 'button primary wide-only unseen' : 'button primary wide-only'}
-            onClick={() => setChatOpen((open) => !open)}
-            aria-expanded={chatOpen}
-            disabled={page === 'detective'}
-          >
-            Ask the Detective
-          </button>
+          {!detectiveClosed && (
+            <button
+              className={page === 'detective' ? 'button primary wide-only unseen' : 'button primary wide-only'}
+              onClick={() => setChatOpen((open) => !open)}
+              aria-expanded={chatOpen}
+              disabled={page === 'detective'}
+            >
+              Ask the Detective
+            </button>
+          )}
         </div>
       </header>
 
@@ -755,7 +759,7 @@ export function App() {
               finding={selected}
               results={results}
               onBack={() => setEvidenceOpen(false)}
-              onAsk={askAbout}
+              onAsk={detectiveClosed ? undefined : askAbout}
               onOpenFinding={openFinding}
             />
           ) : (
@@ -802,7 +806,7 @@ export function App() {
           </section>
           <section className="card evidence-view" aria-label="Evidence">
             {selected ? (
-              <EvidencePanel finding={selected} results={results} onShowOnMap={() => goTo('map')} onAsk={askAbout} onOpenFinding={openFinding} />
+              <EvidencePanel finding={selected} results={results} onShowOnMap={() => goTo('map')} onAsk={detectiveClosed ? undefined : askAbout} onOpenFinding={openFinding} />
             ) : (
               <div className="evidence-none">
                 <h2>Evidence</h2>
@@ -819,18 +823,22 @@ export function App() {
         aria-label="The Detective"
         aria-hidden={!chatShown}
       >
-        <DetectiveChat
-          findings={findings}
-          runId={results.run?.id ?? null}
-          synthetic={results.synthetic === true}
-          attached={attached}
-          onDetach={() => setAttached(null)}
-          onCitationClick={showCitation}
-          onAnswerCited={onAnswerCited}
-          onShowCitation={onShowCitation}
-          onShowStep={showStep}
-          onClose={() => (page === 'detective' ? goTo(pageBefore.current) : setChatOpen(false))}
-        />
+        {detectiveClosed ? (
+          <DetectiveNotice />
+        ) : (
+          <DetectiveChat
+            findings={findings}
+            runId={results.run?.id ?? null}
+            synthetic={results.synthetic === true}
+            attached={attached}
+            onDetach={() => setAttached(null)}
+            onCitationClick={showCitation}
+            onAnswerCited={onAnswerCited}
+            onShowCitation={onShowCitation}
+            onShowStep={showStep}
+            onClose={() => (page === 'detective' ? goTo(pageBefore.current) : setChatOpen(false))}
+          />
+        )}
       </aside>
       </div>
 

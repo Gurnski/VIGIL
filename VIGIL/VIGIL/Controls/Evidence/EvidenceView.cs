@@ -1,4 +1,5 @@
 using System.Text.Json;
+using VIGIL.Data;
 using VIGIL.Models;
 using VIGIL.Theming;
 
@@ -127,7 +128,8 @@ namespace VIGIL.Controls.Evidence
 
         private void ShowButtons(bool visible)
         {
-            showOnMap.Visible = ask.Visible = recompute.Visible = copy.Visible = visible;
+            showOnMap.Visible = recompute.Visible = copy.Visible = visible;
+            ask.Visible = visible && !DetectiveNotice.Closed;
         }
 
         // ----- The series each kind of finding draws -----

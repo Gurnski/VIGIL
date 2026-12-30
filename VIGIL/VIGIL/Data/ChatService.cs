@@ -77,7 +77,7 @@ namespace VIGIL.Data
         public async Task AskAsync(Conversation conversation, string question, FindingSummary? about = null)
         {
             question = question.Trim();
-            if (question.Length == 0 || IsWaiting(conversation))
+            if (DetectiveNotice.Closed || question.Length == 0 || IsWaiting(conversation))
             {
                 return;
             }

@@ -79,6 +79,11 @@
   color: var(--text-secondary);
 }
 
+/* The notice shown while the Detective is switched off */
+.detective-notice-thanks {
+  margin-top: var(--space-4) !important;
+}
+
 .detective-intro-caption {
   margin: var(--space-5) 0 var(--space-2) !important;
 }

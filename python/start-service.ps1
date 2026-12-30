@@ -57,7 +57,8 @@ if ($env:VIGIL_SNAPSHOT) { Write-Host "Scan:          $env:VIGIL_SNAPSHOT" }
 else { Write-Host 'Scan:          none found in data\scan, so the service will hold the made-up fixture' }
 if ($env:VIGIL_SCAN_DATA) { Write-Host "Gridded data:  $env:VIGIL_SCAN_DATA" }
 else { Write-Host 'Gridded data:  none, so zones, Recompute and the years will not work' }
-if ($env:ANTHROPIC_API_KEY) { Write-Host 'Detective:     a key is set' }
+if ($env:VIGIL_DETECTIVE -ne 'on') { Write-Host 'Detective:     switched off' }
+elseif ($env:ANTHROPIC_API_KEY) { Write-Host 'Detective:     a key is set' }
 else { Write-Host 'Detective:     no key, so it will not answer. Save one with: setx ANTHROPIC_API_KEY "your key", then start this again' }
 if ($Network) { Write-Host "Listening on:  every network address, port $Port. Windows may ask to let Python through the firewall: say yes." }
 else { Write-Host "Listening on:  this machine only, port $Port. Add -Network so other devices can follow a presentation." }

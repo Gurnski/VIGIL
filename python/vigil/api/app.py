@@ -21,7 +21,10 @@ What it serves is set by environment variables, read once when the service start
     it, series come only from the stored document and those two calls answer 503.
 ``ANTHROPIC_API_KEY``
     The Detective's key. It lives only here, on the server. Without it ``POST /ask``
-    answers 503 and the apps fall back to their marked sample answers.
+    answers 503.
+``VIGIL_DETECTIVE``
+    The Detective is switched off, and ``POST /ask`` answers 503 even when there is a key.
+    ``on`` switches it back on.
 ``VIGIL_CORS_ORIGINS``
     The web addresses allowed to call the service from a browser, separated by commas.
 ``VIGIL_SITE``
@@ -57,6 +60,14 @@ from vigil.api.site import AskLimiter, add_site, site_folder
 from vigil.detective.tools import FindingStore
 
 log = logging.getLogger(__name__)
+
+DETECTIVE_CLOSED = ("The Detective has been switched off and no longer takes questions. "
+                    "Thank you to everyone who built VIGIL, tried it, or put a question to it.")
+
+
+def detective_on() -> bool:
+    """Whether the Detective has been switched back on. A key alone is not enough."""
+    return os.environ.get("VIGIL_DETECTIVE", "").strip().lower() == "on"
 
 FIXTURE = Path(__file__).resolve().parents[3] / "contract" / "fixture" / "snapshot.json"
 DEFAULT_ORIGINS = "https://keepvigil.earth,https://www.keepvigil.earth,http://localhost:5173,http://127.0.0.1:5173"
@@ -214,7 +225,7 @@ def create_app(results: Results | None = None, site: Path | None = None) -> Fast
             "synthetic": r.head["synthetic"],
             "findings": len(r.findings),
             "scan_data": r.scan_data is not None,
-            "detective": bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "detective": detective_on() and bool(os.environ.get("ANTHROPIC_API_KEY")),
         }
 
     @app.get("/snapshot")
@@ -343,6 +354,8 @@ def create_app(results: Results | None = None, site: Path | None = None) -> Fast
     @app.post("/ask")
     def ask(request: Request, body: AskRequest):
         r = held(request)
+        if not detective_on():
+            raise HTTPException(503, DETECTIVE_CLOSED)
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise HTTPException(503, "The Detective is not set up on this server.")
         if not limiter.allow(request):

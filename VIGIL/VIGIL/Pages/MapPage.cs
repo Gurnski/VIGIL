@@ -126,7 +126,8 @@ namespace VIGIL.Pages
             Controls.Add(new PageHeader
             {
                 Title = "Map",
-                Subtitle = "Drag to rotate, scroll to zoom, right-drag to tilt. Click a finding to ask the Detective about it.",
+                Subtitle = "Drag to rotate, scroll to zoom, right-drag to tilt."
+                    + (DetectiveNotice.Closed ? "" : " Click a finding to ask the Detective about it."),
                 Dock = DockStyle.Top,
                 Height = Px(72)
             });

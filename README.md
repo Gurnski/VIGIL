@@ -2,6 +2,8 @@
 
 Open it in a browser at [keepvigil.earth](https://keepvigil.earth), or [download the Windows app](https://keepvigil.earth/download/VIGIL-win-x64.zip).
 
+> The AI Detective has been switched off and no longer takes questions. The scan, the globe, the evidence and the zones all still work. Thank you to everyone who built VIGIL, tried it, or put a question to the Detective.
+
 # VIGIL
 
 VIGIL (Visualising & Identifying Global Indicators of Long-term change) is the University of Plymouth Hackathon Team's entry for the 2026 NASA Space Apps Challenge, under the challenge [Be An Earth System Trend Detective!](https://www.spaceappschallenge.org/2026/challenges/earth-system-trend-detective/).
@@ -66,7 +68,7 @@ Once the environment exists, `python\start-service.cmd` does the last three line
 
 The service also serves the web viewer, at `http://127.0.0.1:8000/`, showing the scan it holds. Add `--host 0.0.0.0` to let other devices on the network open it, which is what the desktop app's Present button needs.
 
-`VIGIL_SNAPSHOT` is the stored scan and `VIGIL_SCAN_DATA` the gridded data it was made from. Neither is in the repository: `python/vigil/pipeline/README.md` says how to make them. With neither set, the service serves the contract's fixture, which is made up and says so. The Detective also needs `ANTHROPIC_API_KEY` in that terminal. A key set with `$env:` is gone when the terminal closes: `setx ANTHROPIC_API_KEY "the key"` saves it for your user, and `start-service.cmd` reads it from there. `python/vigil/api/README.md` lists every setting and call.
+`VIGIL_SNAPSHOT` is the stored scan and `VIGIL_SCAN_DATA` the gridded data it was made from. Neither is in the repository: `python/vigil/pipeline/README.md` says how to make them. With neither set, the service serves the contract's fixture, which is made up and says so. The Detective is switched off. To run it yourself, see "Switching it back on" under "The Detective" in `AGENTS.md`: it then needs `ANTHROPIC_API_KEY` in that terminal. A key set with `$env:` is gone when the terminal closes: `setx ANTHROPIC_API_KEY "the key"` saves it for your user, and `start-service.cmd` reads it from there. `python/vigil/api/README.md` lists every setting and call.
 
 **The desktop app.** With no service running on the machine it uses the public one behind keepvigil.earth, so the download from the site works by itself. To use your own, start the app after the service:
 

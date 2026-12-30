@@ -22,8 +22,8 @@ export interface EvidencePanelProps {
   onBack?: () => void;
   /** Shows the finding on the globe. Left out where the globe is already in view. */
   onShowOnMap?: () => void;
-  /** Open the Detective with this finding attached. */
-  onAsk: (finding: Finding) => void;
+  /** Open the Detective with this finding attached. Left out while the Detective is switched off. */
+  onAsk?: (finding: Finding) => void;
   /** A related finding was chosen. */
   onOpenFinding: (findingId: string) => void;
 }
@@ -205,9 +205,11 @@ export function EvidencePanel({ finding, results, onBack, onShowOnMap, onAsk, on
             Show on the map
           </button>
         )}
-        <button type="button" className="button" onClick={() => onAsk(finding)}>
-          Ask the Detective
-        </button>
+        {onAsk && (
+          <button type="button" className="button" onClick={() => onAsk(finding)}>
+            Ask the Detective
+          </button>
+        )}
       </div>
 
       <div className="evidence-scroll">

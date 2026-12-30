@@ -1,3 +1,4 @@
+using VIGIL.Data;
 using VIGIL.Models;
 using VIGIL.Theming;
 
@@ -98,6 +99,13 @@ namespace VIGIL.Controls.Chat
 
         private int LayoutIntroduction(int width, int y)
         {
+            if (DetectiveNotice.Closed)
+            {
+                y = AddText(DetectiveNotice.Heading, Theme.Title, Theme.TextPrimary, 0, y, width) + Px(Theme.Space2);
+                y = AddText(DetectiveNotice.Text, Theme.Body, Theme.TextSecondary, 0, y, width) + Px(Theme.Space4);
+                return AddText(DetectiveNotice.Thanks, Theme.Body, Theme.TextPrimary, 0, y, width);
+            }
+
             y = AddText("Ask about this scan", Theme.Title, Theme.TextPrimary, 0, y, width) + Px(Theme.Space2);
             y = AddText("The Detective answers only from the scan's findings and names the ones it used. "
                 + "When the results can't settle a question, it says so.", Theme.Body, Theme.TextSecondary, 0, y, width);

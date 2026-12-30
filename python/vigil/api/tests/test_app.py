@@ -108,7 +108,20 @@ def test_analyse_needs_the_gridded_data(client):
     assert reply.status_code == 503
 
 
+def test_the_detective_is_off_even_with_a_key(client, monkeypatch):
+    def must_not_run(*args, **kwargs):
+        raise AssertionError("the model must not be asked while the Detective is off")
+
+    monkeypatch.delenv("VIGIL_DETECTIVE", raising=False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.setattr("vigil.detective.ask.ask", must_not_run)
+    reply = client.post("/ask", json={"question": "Where is it warming fastest?"})
+    assert reply.status_code == 503 and "switched off" in reply.json()["detail"]
+    assert client.get("/health").json()["detective"] is False
+
+
 def test_ask_without_a_key_is_503(client, monkeypatch):
+    monkeypatch.setenv("VIGIL_DETECTIVE", "on")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     assert client.post("/ask", json={"question": "Where is it warming fastest?"}).status_code == 503
 
@@ -121,6 +134,7 @@ def test_ask_passes_the_full_list_and_returns_the_answer(client, fixture_documen
         return {"contract_version": "0.1", "run_id": run["id"], "status": "answered", "answer": "An answer.",
                 "citations": [{"finding_id": findings[0]["id"]}], "limitations": []}
 
+    monkeypatch.setenv("VIGIL_DETECTIVE", "on")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     monkeypatch.setattr("vigil.detective.ask.ask", fake_ask)
     reply = client.post("/ask", json={"question": "Why?", "history": [{"role": "user", "text": "Earlier"}],

@@ -65,6 +65,8 @@ The Detective, a zone's trends, recomputing a finding, a series the files do not
 
 ### The Detective
 
+It is switched off: `detectiveClosed` in `src/detective/closed.ts` puts a notice where the chat was and hides the buttons that open it. What follows is how it works when it is on.
+
 Without a service, and with the fixture on screen, the Detective gives the fixture's sample answers, marked as such. Over a real scan it gives none, and says there is no answer to show.
 
 An answer's findings are matched to the list and the globe only when the answer's `run_id` is the run on screen. An answer that names another run keeps its citations as plain ids.

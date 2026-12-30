@@ -17,7 +17,7 @@ namespace VIGIL.Controls.Chat
         private readonly ChatService service;
         private readonly Panel scroller = new() { Dock = DockStyle.Fill, AutoScroll = true };
         private readonly ChatTranscript transcript = new();
-        private readonly Panel footer = new() { Dock = DockStyle.Bottom };
+        private readonly Panel footer = new() { Dock = DockStyle.Bottom, Visible = !DetectiveNotice.Closed };
         private readonly ContextChip chip = new() { Visible = false };
         private readonly ChatInput input = new();
         private Conversation conversation;

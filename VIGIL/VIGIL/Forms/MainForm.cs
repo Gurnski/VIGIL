@@ -163,8 +163,8 @@ namespace VIGIL.Forms
         private void SetChatOpen(bool open)
         {
             bool onDetectivePage = navRail.SelectedKey == "detective";
-            chatLauncher.Visible = !onDetectivePage;
-            chatPanel.Visible = open && !onDetectivePage;
+            chatLauncher.Visible = !onDetectivePage && !DetectiveNotice.Closed;
+            chatPanel.Visible = open && !onDetectivePage && !DetectiveNotice.Closed;
             if (chatPanel.Visible)
             {
                 presentPanel.Visible = false;            // the two cards share the same corner
@@ -219,7 +219,7 @@ namespace VIGIL.Forms
                 text = "Service not running";
                 tone = BadgeTone.Negative;
                 // The service on this machine is one the person starts. The public one is not, and may only be waking up.
-                tip = "Nothing is answering at " + at + ".\nThe scan on screen still shows, but a zone's trends, Recompute, the years,\npresenting and the Detective all need the analysis service.\n"
+                tip = "Nothing is answering at " + at + ".\nThe scan on screen still shows, but a zone's trends, Recompute, the years\nand presenting all need the analysis service.\n"
                     + (DetectiveClient.IsLocal(at) ? "Start it with python\\start-service.cmd." : "It is asked again every few seconds, and may only be starting.");
             }
             else if (heard.RunId != shownRunId)
@@ -234,7 +234,7 @@ namespace VIGIL.Forms
                 tone = BadgeTone.Warning;
                 tip = "The analysis service at " + at + " holds this scan but not the gridded data it was made from,\nso a zone's trends, Recompute and the years cannot be worked out.\nStart it with python\\start-service.cmd, which gives it both.";
             }
-            else if (!heard.Detective)
+            else if (!DetectiveNotice.Closed && !heard.Detective)
             {
                 text = "Service connected, no Detective";
                 tone = BadgeTone.Warning;
@@ -244,7 +244,8 @@ namespace VIGIL.Forms
             {
                 text = "Service connected";
                 tone = BadgeTone.Positive;
-                tip = "The analysis service at " + at + " is answering, holds this scan and has a key for the Detective.";
+                tip = "The analysis service at " + at + " is answering and holds this scan"
+                    + (DetectiveNotice.Closed ? "." : ", and has a key for the Detective.");
             }
 
             if (serviceBadge.Text != text || serviceBadge.Tone != tone)
@@ -372,6 +373,10 @@ namespace VIGIL.Forms
         /// <summary>Opens the floating chat with a finding attached to the next question.</summary>
         private void AskAbout(FindingSummary finding)
         {
+            if (DetectiveNotice.Closed)
+            {
+                return;
+            }
             SetChatOpen(true);
             chatPanel.AskAbout(finding);
         }
@@ -469,14 +474,16 @@ namespace VIGIL.Forms
             var launcher = new Size(compact ? Px(Theme.ControlHeight) : Px(172), Px(Theme.ControlHeight));
             chatLauncher.Bounds = new Rectangle(right - launcher.Width, top, launcher.Width, launcher.Height);
 
-            // The Present button sits to the launcher's left, and its card hangs where the chat does.
+            // The Present button sits to the launcher's left, or in its place while the Detective is
+            // switched off, and its card hangs where the chat does.
+            int presentRight = DetectiveNotice.Closed ? right : chatLauncher.Left - Px(Theme.Space2);
             string presentLabel = compact ? "" : presenting ? "Presenting" : "Present";
             if (presentButton.Text != presentLabel)
             {
                 presentButton.Text = presentLabel;
             }
             int presentWidth = compact ? Px(Theme.ControlHeight) : Px(presenting ? 132 : 108);
-            presentButton.Bounds = new Rectangle(chatLauncher.Left - Px(Theme.Space2) - presentWidth, top, presentWidth, launcher.Height);
+            presentButton.Bounds = new Rectangle(presentRight - presentWidth, top, presentWidth, launcher.Height);
             // The service's badge sits to the left of both, while there is room for it beside the page's title.
             serviceBadge.Visible = ClientSize.Width >= Px(RailFoldWidth);
             serviceBadge.Location = new Point(presentButton.Left - Px(Theme.Space3) - serviceBadge.Width, top + (launcher.Height - serviceBadge.Height) / 2);
